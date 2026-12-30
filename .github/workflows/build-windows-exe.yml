@@ -1,4 +1,4 @@
-name: Build Windows Portable EXE
+name: Build Windows Setup EXE
 
 on:
   push:
@@ -24,24 +24,29 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build Windows Portable EXE
+      - name: Build Windows One-Click Setup EXE and ZIP
         run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
-      - name: Publish Portable EXE to GitHub Release
+      - name: Verify ffmpeg.dll and Publish v1.0.1 Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
-          $exePath = "dist/WhatsApp-4-Business-Portable.exe"
-          if (-not (Test-Path $exePath)) {
+          if (-not (Test-Path "dist/win-unpacked/ffmpeg.dll")) {
             Get-ChildItem -Recurse dist
-            throw "Portable EXE not found at $exePath"
+            throw "ffmpeg.dll missing in dist/win-unpacked!"
           }
-          gh release view v1.0.0 2>$null
+          $setupExe = "dist/WhatsApp-4-Business-Setup.exe"
+          $zipFile  = "dist/WhatsApp-4-Business-win-x64.zip"
+          if (-not (Test-Path $setupExe)) {
+            Get-ChildItem -Recurse dist
+            throw "Setup EXE not found at $setupExe"
+          }
+          gh release view v1.0.1 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload v1.0.0 $exePath --clobber
+            gh release upload v1.0.1 $setupExe $zipFile --clobber
           } else {
-            gh release create v1.0.0 $exePath --title "WhatsApp 4 Business v1.0.0 (Windows Portable .exe)" --notes "برنامج فتح 4 حسابات واتساب بيزنس (4 أكواد QR مستقلة) معاً في نافذة واحدة مقسمة 2x2 على الكمبيوتر (نسخة محمولة Portable تعمل مباشرة بدون تسطيب)."
+            gh release create v1.0.1 $setupExe $zipFile --latest --title "WhatsApp 4 Business v1.0.1 (Windows Setup .exe + ZIP)" --notes "إصلاح خطأ ffmpeg.dll بالكامل: تثبيت تلقائي بضغطة واحدة (One-Click Setup .exe) يضع اختصار البرنامج على سطح المكتب ويفتحه تلقائياً مع كافة ملفات DLL المطلوبة."
           }
