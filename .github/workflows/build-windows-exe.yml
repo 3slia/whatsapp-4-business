@@ -62,10 +62,12 @@ jobs:
           $sizeKB = [math]::Round((Get-Item $isolatedExe).Length / 1KB, 1)
           Write-Host "Standalone EXE size: $sizeKB KB"
 
-          $out = & $isolatedExe --self-test
-          Write-Host "Self-test output: $out (ExitCode=$LASTEXITCODE)"
-          if ($LASTEXITCODE -ne 0) {
-            throw "Self-test failed with exit code $LASTEXITCODE"
+          $p = Start-Process -FilePath $isolatedExe -ArgumentList "--self-test" -Wait -PassThru
+          $reportPath = Join-Path $env:LOCALAPPDATA "WhatsApp4BusinessLite\selftest.txt"
+          $out = if (Test-Path $reportPath) { Get-Content $reportPath -Raw } else { "NO_REPORT" }
+          Write-Host "Self-test output: $out (ExitCode=$($p.ExitCode))"
+          if ($p.ExitCode -ne 0) {
+            throw "Self-test failed with exit code $($p.ExitCode)"
           }
 
       - name: Publish Ultra-Light EXE to GitHub Release v2.0.0

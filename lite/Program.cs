@@ -100,7 +100,10 @@ namespace WhatsApp4BusinessLite
 
             if (selfTest)
             {
-                Console.WriteLine("SELF_TEST_OK: WebView2=" + (version ?? "NOT_INSTALLED"));
+                File.WriteAllText(
+                    Path.Combine(BaseAppDataDir, "selftest.txt"),
+                    "SELF_TEST_OK: WebView2=" + (version ?? "NOT_INSTALLED")
+                );
                 return string.IsNullOrEmpty(version) ? 2 : 0;
             }
 
