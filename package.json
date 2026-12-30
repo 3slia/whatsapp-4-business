@@ -25,6 +25,7 @@
     },
     "win": {
       "icon": "build/icon.png",
+      "artifactName": "WhatsApp-4-Business-win-x64.${ext}",
       "target": [
         {
           "target": "nsis",
@@ -48,9 +49,6 @@
       "runAfterFinish": true,
       "shortcutName": "WhatsApp 4 Business",
       "artifactName": "WhatsApp-4-Business-Setup.exe"
-    },
-    "zip": {
-      "artifactName": "WhatsApp-4-Business-win-x64.zip"
     }
   },
   "devDependencies": {
