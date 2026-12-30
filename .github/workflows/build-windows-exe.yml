@@ -1,4 +1,4 @@
-name: Build Windows Setup EXE
+name: Build Ultra-Light Windows EXE
 
 on:
   push:
@@ -10,43 +10,73 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
+  build-lite-exe:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Restore NuGet packages
+        shell: pwsh
+        run: |
+          dotnet restore lite/WhatsApp4BusinessLite.csproj
 
-      - name: Install dependencies
-        run: npm install
+      - name: Stage Embedded WebView2 Libraries for Single-EXE Build
+        shell: pwsh
+        run: |
+          $pkgRoot = Join-Path $env:USERPROFILE ".nuget\packages\microsoft.web.webview2\1.0.2903.40"
+          if (-not (Test-Path $pkgRoot)) {
+            throw "WebView2 NuGet package folder not found at $pkgRoot"
+          }
+          $embedDir = "lite/EmbeddedLibs"
+          New-Item -ItemType Directory -Force -Path $embedDir | Out-Null
 
-      - name: Build Windows One-Click Setup EXE and ZIP
-        run: npm run dist:win
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
+          $coreDll = Get-ChildItem -Path (Join-Path $pkgRoot "lib") -Recurse -Filter "Microsoft.Web.WebView2.Core.dll" | Select-Object -First 1
+          $winFormsDll = Get-ChildItem -Path (Join-Path $pkgRoot "lib") -Recurse -Filter "Microsoft.Web.WebView2.WinForms.dll" | Select-Object -First 1
+          $x64Loader = Join-Path $pkgRoot "runtimes\win-x64\native\WebView2Loader.dll"
+          $x86Loader = Join-Path $pkgRoot "runtimes\win-x86\native\WebView2Loader.dll"
 
-      - name: Verify ffmpeg.dll and Publish v1.0.1 Release
+          Copy-Item $coreDll.FullName (Join-Path $embedDir "Microsoft.Web.WebView2.Core.dll") -Force
+          Copy-Item $winFormsDll.FullName (Join-Path $embedDir "Microsoft.Web.WebView2.WinForms.dll") -Force
+          Copy-Item $x64Loader (Join-Path $embedDir "WebView2Loader_x64.dll") -Force
+          Copy-Item $x86Loader (Join-Path $embedDir "WebView2Loader_x86.dll") -Force
+          Get-ChildItem $embedDir
+
+      - name: Compile Native Single-File Lite EXE
+        shell: pwsh
+        run: |
+          dotnet build lite/WhatsApp4BusinessLite.csproj -c Release --no-restore
+
+      - name: Smoke-Test Single EXE in Empty Isolated Folder
+        shell: pwsh
+        run: |
+          $builtExe = "lite/bin/Release/net48/WhatsApp-4-Business-Lite.exe"
+          if (-not (Test-Path $builtExe)) {
+            throw "Built EXE not found at $builtExe"
+          }
+          $testDir = "C:\IsolatedExeTest"
+          New-Item -ItemType Directory -Force -Path $testDir | Out-Null
+          $isolatedExe = Join-Path $testDir "WhatsApp-4-Business-Lite.exe"
+          Copy-Item $builtExe $isolatedExe -Force
+
+          $sizeKB = [math]::Round((Get-Item $isolatedExe).Length / 1KB, 1)
+          Write-Host "Standalone EXE size: $sizeKB KB"
+
+          $out = & $isolatedExe --self-test
+          Write-Host "Self-test output: $out (ExitCode=$LASTEXITCODE)"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Self-test failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Publish Ultra-Light EXE to GitHub Release v2.0.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
-          if (-not (Test-Path "dist/win-unpacked/ffmpeg.dll")) {
-            Get-ChildItem -Recurse dist
-            throw "ffmpeg.dll missing in dist/win-unpacked!"
-          }
-          $setupExe = "dist/WhatsApp-4-Business-Setup.exe"
-          $zipFile  = "dist/WhatsApp-4-Business-win-x64.zip"
-          if (-not (Test-Path $setupExe)) {
-            Get-ChildItem -Recurse dist
-            throw "Setup EXE not found at $setupExe"
-          }
-          gh release view v1.0.1 2>$null
+          $exe = "lite/bin/Release/net48/WhatsApp-4-Business-Lite.exe"
+          gh release view v2.0.0 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload v1.0.1 $setupExe $zipFile --clobber
+            gh release upload v2.0.0 $exe --clobber
           } else {
-            gh release create v1.0.1 $setupExe $zipFile --latest --title "WhatsApp 4 Business v1.0.1 (Windows Setup .exe + ZIP)" --notes "إصلاح خطأ ffmpeg.dll بالكامل: تثبيت تلقائي بضغطة واحدة (One-Click Setup .exe) يضع اختصار البرنامج على سطح المكتب ويفتحه تلقائياً مع كافة ملفات DLL المطلوبة."
+            gh release create v2.0.0 $exe --latest --title "WhatsApp 4 Business Lite v2.0.0 (~1 MB Ultra-Fast Windows .exe)" --notes "نسخة Lite أصلية خفيفة جداً وسريعة على الويندوز (حجم ~1 ميجا فقط بدلاً من 82 ميجا، تفتح في جزء من الثانية بدون تثبيت، مع وضع توفير الرام Low Memory Mode والتشغيل التدريجي وزر تجميد/تشغيل أي خط لتفريغ الرام)."
           }
