@@ -1,0 +1,296 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  direction: rtl;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background-color: #0b141a;
+  color: #e9edef;
+  user-select: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Control Bar */
+.app-bar {
+  height: 42px;
+  flex-shrink: 0;
+  background-color: #111b21;
+  border-bottom: 1px solid #222e35;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-logo {
+  background-color: #00a884;
+  color: #0b141a;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.5px;
+}
+
+.app-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #e9edef;
+  white-space: nowrap;
+}
+
+.bar-center {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 1px solid #2a3942;
+  background-color: #182229;
+  color: #aebac1;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mode-btn:hover {
+  background-color: #202c33;
+  color: #e9edef;
+}
+
+.mode-btn.active {
+  background-color: #00a884;
+  border-color: #00a884;
+  color: #0b141a;
+  font-weight: 700;
+}
+
+.bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoom-ctrl {
+  font-size: 12px;
+  color: #aebac1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.zoom-ctrl select {
+  background-color: #202c33;
+  color: #e9edef;
+  border: 1px solid #2a3942;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.tool-btn {
+  appearance: none;
+  border: 1px solid #2a3942;
+  background-color: #202c33;
+  color: #e9edef;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tool-btn:hover {
+  background-color: #2a3942;
+}
+
+/* Main 2x2 Workspace */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background-color: #0b141a;
+}
+
+.workspace.layout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+}
+
+/* Single-slot Focus Modes (keep other 3 webviews alive via visibility/absolute offscreen so WebSockets stay active!) */
+.workspace.layout-focus {
+  position: relative;
+}
+
+.workspace.layout-focus .slot-panel {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.workspace.layout-focus .slot-panel.focused {
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+/* Individual Slot Panel */
+.slot-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background-color: #111b21;
+  border: 1px solid #222e35;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.slot-header {
+  height: 29px;
+  flex-shrink: 0;
+  background-color: #182229;
+  border-bottom: 1px solid #222e35;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.slot-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.status-dot.ready {
+  background-color: #00a884;
+}
+
+.slot-name-input {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #e9edef;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  width: 155px;
+}
+
+.slot-name-input:hover,
+.slot-name-input:focus {
+  border-color: #2a3942;
+  background-color: #111b21;
+  outline: none;
+}
+
+.unread-badge {
+  background-color: #25d366;
+  color: #0b141a;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 6px;
+  border-radius: 10px;
+  line-height: 16px;
+}
+
+.unread-badge.hidden {
+  display: none;
+}
+
+.slot-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-btn {
+  appearance: none;
+  border: 1px solid #2a3942;
+  background-color: #202c33;
+  color: #d1d7db;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  background-color: #2a3942;
+  color: #ffffff;
+}
+
+.mini-btn.btn-danger {
+  border-color: #5c2327;
+  color: #fca5a5;
+}
+
+.mini-btn.btn-danger:hover {
+  background-color: #7f1d1d;
+  color: #ffffff;
+}
+
+.webview-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  background-color: #111b21;
+}
+
+.wa-webview {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+}

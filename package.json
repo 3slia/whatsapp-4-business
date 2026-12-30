@@ -1,0 +1,45 @@
+{
+  "name": "whatsapp-4-business",
+  "version": "1.0.0",
+  "description": "Open 4 independent WhatsApp Business accounts (4 separate QR sessions) side-by-side in one 2x2 Windows desktop app",
+  "author": "Cairo Educational Center",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.cairocenter.whatsapp4business",
+    "productName": "WhatsApp-4-Business",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "WhatsApp-4-Business-Portable.exe"
+    },
+    "portable": {
+      "artifactName": "WhatsApp-4-Business-Portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  }
+}

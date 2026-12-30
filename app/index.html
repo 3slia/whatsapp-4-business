@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>WhatsApp 4 Business — أربع شاشات واتساب بيزنس في نافذة واحدة</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-bar">
+    <div class="bar-right">
+      <span class="app-logo">4×WA</span>
+      <span class="app-title">منصة واتساب بيزنس الرباعية</span>
+    </div>
+
+    <div class="bar-center" role="toolbar" aria-label="تبديل وضع العرض">
+      <button type="button" id="mode-grid" class="mode-btn active" data-mode="grid">شبكة الـ 4 معاً (2×2)</button>
+      <button type="button" id="mode-slot-1" class="mode-btn" data-mode="slot-1">
+        <span id="nav-label-1">واتساب 1</span>
+        <span id="nav-badge-1" class="unread-badge hidden">0</span>
+      </button>
+      <button type="button" id="mode-slot-2" class="mode-btn" data-mode="slot-2">
+        <span id="nav-label-2">واتساب 2</span>
+        <span id="nav-badge-2" class="unread-badge hidden">0</span>
+      </button>
+      <button type="button" id="mode-slot-3" class="mode-btn" data-mode="slot-3">
+        <span id="nav-label-3">واتساب 3</span>
+        <span id="nav-badge-3" class="unread-badge hidden">0</span>
+      </button>
+      <button type="button" id="mode-slot-4" class="mode-btn" data-mode="slot-4">
+        <span id="nav-label-4">واتساب 4</span>
+        <span id="nav-badge-4" class="unread-badge hidden">0</span>
+      </button>
+    </div>
+
+    <div class="bar-left">
+      <label class="zoom-ctrl" for="global-zoom">
+        حجم الشاشات:
+        <select id="global-zoom">
+          <option value="0.65">65%</option>
+          <option value="0.75" selected>75% (موصى به للـ 4)</option>
+          <option value="0.85">85%</option>
+          <option value="1.0">100%</option>
+        </select>
+      </label>
+      <button type="button" id="btn-reload-all" class="tool-btn" title="تحديث الشاشات الأربع">🔄 تحديث الكل</button>
+    </div>
+  </header>
+
+  <main id="workspace" class="workspace layout-grid">
+    <!-- SLOT 1 -->
+    <section class="slot-panel" id="panel-1" data-slot="1">
+      <div class="slot-header">
+        <div class="slot-title-group">
+          <span class="status-dot" id="dot-1"></span>
+          <input type="text" class="slot-name-input" id="name-1" data-slot="1" value="واتساب بيزنس 1" aria-label="اسم الحساب الأول" />
+          <span class="unread-badge hidden" id="badge-1">0</span>
+        </div>
+        <div class="slot-actions">
+          <button type="button" class="mini-btn btn-mute" data-slot="1" title="كتم/تشغيل صوت التنبيه">🔔</button>
+          <button type="button" class="mini-btn btn-reload" data-slot="1" title="إعادة تحميل هذه الشاشة">🔄</button>
+          <button type="button" class="mini-btn btn-focus" data-slot="1" title="تكبير ملء النافذة / العودة للشبكة">⛶ تكبير</button>
+          <button type="button" class="mini-btn btn-danger btn-reset" data-slot="1" title="تسجيل خروج ومسح الجلسة لمسح QR رقم جديد">QR جديد</button>
+        </div>
+      </div>
+      <div class="webview-wrap">
+        <webview
+          id="wv-1"
+          class="wa-webview"
+          partition="persist:wa1"
+          src="https://web.whatsapp.com"
+          allowpopups
+        ></webview>
+      </div>
+    </section>
+
+    <!-- SLOT 2 -->
+    <section class="slot-panel" id="panel-2" data-slot="2">
+      <div class="slot-header">
+        <div class="slot-title-group">
+          <span class="status-dot" id="dot-2"></span>
+          <input type="text" class="slot-name-input" id="name-2" data-slot="2" value="واتساب بيزنس 2" aria-label="اسم الحساب الثاني" />
+          <span class="unread-badge hidden" id="badge-2">0</span>
+        </div>
+        <div class="slot-actions">
+          <button type="button" class="mini-btn btn-mute" data-slot="2" title="كتم/تشغيل صوت التنبيه">🔔</button>
+          <button type="button" class="mini-btn btn-reload" data-slot="2" title="إعادة تحميل هذه الشاشة">🔄</button>
+          <button type="button" class="mini-btn btn-focus" data-slot="2" title="تكبير ملء النافذة / العودة للشبكة">⛶ تكبير</button>
+          <button type="button" class="mini-btn btn-danger btn-reset" data-slot="2" title="تسجيل خروج ومسح الجلسة لمسح QR رقم جديد">QR جديد</button>
+        </div>
+      </div>
+      <div class="webview-wrap">
+        <webview
+          id="wv-2"
+          class="wa-webview"
+          partition="persist:wa2"
+          src="https://web.whatsapp.com"
+          allowpopups
+        ></webview>
+      </div>
+    </section>
+
+    <!-- SLOT 3 -->
+    <section class="slot-panel" id="panel-3" data-slot="3">
+      <div class="slot-header">
+        <div class="slot-title-group">
+          <span class="status-dot" id="dot-3"></span>
+          <input type="text" class="slot-name-input" id="name-3" data-slot="3" value="واتساب بيزنس 3" aria-label="اسم الحساب الثالث" />
+          <span class="unread-badge hidden" id="badge-3">0</span>
+        </div>
+        <div class="slot-actions">
+          <button type="button" class="mini-btn btn-mute" data-slot="3" title="كتم/تشغيل صوت التنبيه">🔔</button>
+          <button type="button" class="mini-btn btn-reload" data-slot="3" title="إعادة تحميل هذه الشاشة">🔄</button>
+          <button type="button" class="mini-btn btn-focus" data-slot="3" title="تكبير ملء النافذة / العودة للشبكة">⛶ تكبير</button>
+          <button type="button" class="mini-btn btn-danger btn-reset" data-slot="3" title="تسجيل خروج ومسح الجلسة لمسح QR رقم جديد">QR جديد</button>
+        </div>
+      </div>
+      <div class="webview-wrap">
+        <webview
+          id="wv-3"
+          class="wa-webview"
+          partition="persist:wa3"
+          src="https://web.whatsapp.com"
+          allowpopups
+        ></webview>
+      </div>
+    </section>
+
+    <!-- SLOT 4 -->
+    <section class="slot-panel" id="panel-4" data-slot="4">
+      <div class="slot-header">
+        <div class="slot-title-group">
+          <span class="status-dot" id="dot-4"></span>
+          <input type="text" class="slot-name-input" id="name-4" data-slot="4" value="واتساب بيزنس 4" aria-label="اسم الحساب الرابع" />
+          <span class="unread-badge hidden" id="badge-4">0</span>
+        </div>
+        <div class="slot-actions">
+          <button type="button" class="mini-btn btn-mute" data-slot="4" title="كتم/تشغيل صوت التنبيه">🔔</button>
+          <button type="button" class="mini-btn btn-reload" data-slot="4" title="إعادة تحميل هذه الشاشة">🔄</button>
+          <button type="button" class="mini-btn btn-focus" data-slot="4" title="تكبير ملء النافذة / العودة للشبكة">⛶ تكبير</button>
+          <button type="button" class="mini-btn btn-danger btn-reset" data-slot="4" title="تسجيل خروج ومسح الجلسة لمسح QR رقم جديد">QR جديد</button>
+        </div>
+      </div>
+      <div class="webview-wrap">
+        <webview
+          id="wv-4"
+          class="wa-webview"
+          partition="persist:wa4"
+          src="https://web.whatsapp.com"
+          allowpopups
+        ></webview>
+      </div>
+    </section>
+  </main>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
